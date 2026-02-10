@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+// 1. Enum para status do pedido
+enum StatusPedido { processando, enviado, entregue }
+
+// 2. Classe Produto
+class Produto {
+  final int id;
+  final String nome;
+  final double preco;
+  final bool disponivel;
+ 
+  Produto({
+    required this.id,
+    required this.nome,
+    required this.preco,
+    required this.disponivel,
+  });
+}
+
+void main() => runApp(MaterialApp(home: CarrinhoPage()));
+
+class CarrinhoPage extends StatelessWidget {
+  // 3. Lista de produtos
+  final List<Produto> carrinho = [
+    Produto(id: 1, nome: "Smartphone", preco: 1299.99, disponivel: true),
+    Produto(id: 2, nome: "Notebook", preco: 3899.99, disponivel: true),
+  ];
+
+  final StatusPedido status = StatusPedido.processando;
+
+  // 4. Cálculos
+  double calcularTotal() => carrinho.fold(0, (total, item) => total + item.preco);
+  double calcularComDesconto() => calcularTotal() * 0.9;
+
+  String getStatusTexto() {
+    switch (status) {
+      case StatusPedido.processando: return "Processando";
+      case StatusPedido.enviado: return "Enviado";
+      case StatusPedido.entregue: return "Entregue";
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Meu Carrinho")),
+      body: Column(
+        children: [
+          // Status
+          Padding(
+            padding: EdgeInsets.all(12),
+            child: Text("Status: ${getStatusTexto()}",
+                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+         
+          // Lista de produtos
+          Expanded(
+            child: ListView.builder(
+              itemCount: carrinho.length,
+              itemBuilder: (context, index) => ListTile(
+                title: Text(carrinho[index].nome),
+                subtitle: Text("R\$ ${carrinho[index].preco}"),
+                trailing: Icon(Icons.check, color: Colors.green),
+              ),
+            ),
+          ),
+         
+          // Valores
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Text("Total: R\$ ${calcularTotal().toStringAsFixed(2)}"),
+                SizedBox(height: 8),
+                Text("Com 10% de desconto: R\$ ${calcularComDesconto().toStringAsFixed(2)}",
+                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
